@@ -1,207 +1,351 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Simulator Antrean 3D â€” RS Universitas Airlangga</title>
-<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<title>Simulator Antrean 3D - RS Universitas Airlangga</title>
 <style>
-  :root { --background:#F3F7FC; --card:#FFFFFF; --border:#D5E3F3; --foreground:#1A2B49; --muted-foreground:#5A6E8C; --secondary:#EBF2FA; --secondary-foreground:#1A2B49; }
+  :root {
+    --its-navy: #0F2D69;
+    --its-navy-deep: #091E48;
+    --its-royal: #1E64B4;
+    --its-gold: #F2B705;
+    --bg: #F3F7FC;
+    --card: #FFFFFF;
+    --border: #D5E3F3;
+    --fg: #1A2B49;
+    --muted: #5A6E8C;
+    --sec: #EBF2FA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 14px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(15,45,105,0.05);
+  }
+  header.card {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .row-tight { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .badge-3d {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--its-navy); color: var(--its-gold);
+    border: 1.5px solid rgba(242,183,5,0.65);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; flex-shrink: 0;
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; line-height: 1.2; }
+  .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .subbar {
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--sec);
+    color: var(--fg);
+    border-color: var(--border);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: opacity 0.15s ease;
+  }
+  .btn:hover { opacity: 0.88; }
+  .btn-play { background: #16A34A; color: #fff; border-color: #16A34A; font-weight: 700; }
+  .btn-pause { background: var(--its-gold); color: var(--its-navy-deep); border-color: var(--its-gold); font-weight: 700; }
+  .btn-navy { background: var(--its-navy); color: #fff; border-color: var(--its-navy); font-weight: 700; }
+  .btn-rec { background: #DC2626; color: #fff; border-color: #DC2626; font-weight: 700; }
   @keyframes pulseRec {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
-    50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.65); }
+    50% { box-shadow: 0 0 0 8px rgba(220,38,38,0); }
   }
   .rec-pulse { animation: pulseRec 1.1s infinite; }
-  #canvas3d { display: block; touch-action: none; cursor: grab; }
+  .speed-lbl {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 8px;
+    background: var(--sec); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 600;
+  }
+  .speed-lbl select {
+    border: none; background: transparent; font-size: 12px; font-weight: 700; color: var(--fg); cursor: pointer; outline: none;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+  }
+  .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .kpi-val { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; color: var(--its-navy); }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .viewport-head {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12px;
+  }
+  .pill {
+    padding: 2px 10px; border-radius: 999px;
+    background: var(--sec); border: 1px solid var(--border);
+    font-weight: 600; font-size: 12px;
+  }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--muted); }
+  .leg { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  #canvas3d { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; border-radius: 0 0 16px 16px; }
   #canvas3d:active { cursor: grabbing; }
+
+  .util-card { padding: 14px 16px; }
+  .util-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 20px;
+    margin-top: 10px;
+  }
+  .util-item { display: flex; flex-direction: column; gap: 4px; }
+  .util-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+  .util-meta { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar-track { height: 10px; border-radius: 999px; background: var(--sec); position: relative; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; width: 0%; background: var(--its-royal); transition: width 0.15s linear; }
+  .bar-thresh { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: rgba(15,45,105,0.35); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(9,30,72,0.48);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 680px; width: 100%; overflow: hidden; box-shadow: 0 20px 50px rgba(9,30,72,0.28);
+  }
+  .modal-head {
+    padding: 12px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-head h2 { font-size: 14px; font-weight: 700; }
+  .modal-grid {
+    padding: 16px 18px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  }
+  .field {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; display: flex; flex-direction: column; gap: 5px; font-size: 12px;
+  }
+  .field span.lbl { font-weight: 700; color: var(--its-navy); }
+  .field span.hint { color: var(--muted); font-size: 11px; }
+  .field input, .field select {
+    padding: 6px 8px; border-radius: 6px; border: 1px solid #BFD3EC; background: #fff;
+    font-size: 12px; font-weight: 700; color: var(--fg);
+  }
+  .modal-foot {
+    padding: 12px 18px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 8px; background: #F8FBFF;
+  }
+
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .util-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .modal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .util-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<body>
 
-<div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3.5 space-y-3">
-  <!-- Header & Main Controls -->
-  <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 shadow-sm space-y-2.5">
-    <div class="flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-[#0F2D69] text-[#F2B705] font-extrabold text-sm flex items-center justify-center shrink-0 border border-[#F2B705]/60">
-          3D
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base font-bold leading-tight truncate">
-            Simulator Antrean 3D â€” RS Universitas Airlangga
-          </h1>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-            Diorama 3D Interaktif â€¢ Poli THT-KL &amp; Poli Urologi (BPJS) â€¢ 13 Distribusi EasyFit
-          </p>
+<div class="wrap">
+  <header class="card">
+    <div class="row">
+      <div class="brand">
+        <div class="badge-3d">3D</div>
+        <div>
+          <h1>Simulator Antrean 3D - RS Universitas Airlangga</h1>
+          <p>Diorama 3D Interaktif | Poli THT-KL &amp; Poli Urologi (BPJS) | 13 Distribusi EasyFit</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button id="btnPlayPause" onclick="togglePlay()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#16A34A] text-white hover:opacity-90 transition cursor-pointer">
-          â–¶ Mulai
-        </button>
-        <button onclick="resetSim()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer">
-          â†» Reset
-        </button>
-        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+      <div class="row-tight">
+        <button id="btnPlayPause" onclick="togglePlay()" class="btn btn-play">Mulai</button>
+        <button onclick="resetSim()" class="btn">Reset</button>
+        <label class="speed-lbl">
           <span>Speed</span>
-          <select id="speedSelect" onchange="setSpeed(this.value)" class="bg-transparent font-bold text-xs text-[var(--foreground)] focus:outline-none cursor-pointer">
-            <option value="20">20Ã—</option>
-            <option value="50">50Ã—</option>
-            <option value="90" selected>90Ã—</option>
-            <option value="180">180Ã—</option>
-            <option value="320">320Ã—</option>
+          <select id="speedSelect" onchange="setSpeed(this.value)">
+            <option value="20">20x</option>
+            <option value="50">50x</option>
+            <option value="90" selected>90x</option>
+            <option value="180">180x</option>
+            <option value="320">320x</option>
           </select>
         </label>
-        <button id="btnAutoOrbit" onclick="toggleAutoOrbit()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer">
-          âŸ³ Putar Otomatis
-        </button>
-        <button id="btnRecord" onclick="toggleRecord()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#DC2626] text-white hover:opacity-90 cursor-pointer">
-          â— Rekam Video
-        </button>
-        <button onclick="openSettings()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer">
-          âš™ Atur
-        </button>
+        <button id="btnAutoOrbit" onclick="toggleAutoOrbit()" class="btn">Putar Otomatis</button>
+        <button id="btnRecord" onclick="toggleRecord()" class="btn btn-rec">Rekam Video</button>
+        <button onclick="openSettings()" class="btn">Pengaturan</button>
+        <a href="index.html" class="btn">Versi 2D</a>
       </div>
     </div>
 
-    <!-- Scenario Presets & Camera Presets -->
-    <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--border)]">
-      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5">
-        <button id="btnPresetAwal" onclick="applyPreset('awal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F2D69] text-white cursor-pointer">
-          Sistem Awal (12 Server)
-        </button>
-        <button id="btnPresetOpt" onclick="applyPreset('optimum')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">
-          Sistem Optimum (8 Server)
-        </button>
-        <button id="btnPresetUro" onclick="applyPreset('uro3')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">
-          +1 Tindakan Urologi (9)
-        </button>
+    <div class="row subbar">
+      <div class="row-tight">
+        <button id="btnPresetAwal" onclick="applyPreset('awal')" class="btn btn-navy">Sistem Awal (12 Server)</button>
+        <button id="btnPresetOpt" onclick="applyPreset('optimum')" class="btn">Sistem Optimum (8 Server)</button>
+        <button id="btnPresetUro" onclick="applyPreset('uro3')" class="btn">+1 Tindakan Urologi (9)</button>
       </div>
 
-      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5">
-        <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">Kamera:</span>
-        <button onclick="setCamPreset('iso')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-85 cursor-pointer">Isometrik 3D</button>
-        <button onclick="setCamPreset('front')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-85 cursor-pointer">Depan</button>
-        <button onclick="setCamPreset('uro')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-85 cursor-pointer">Fokus Urologi</button>
-        <button onclick="setCamPreset('top')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-85 cursor-pointer">Atas</button>
-        <button onclick="nudgeZoom(0.18)" title="Zoom In" class="px-2 py-1 rounded-md text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">+</button>
-        <button onclick="nudgeZoom(-0.18)" title="Zoom Out" class="px-2 py-1 rounded-md text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">âˆ’</button>
+      <div class="row-tight">
+        <span style="font-size:12px;font-weight:600;color:var(--muted);">Kamera:</span>
+        <button onclick="setCamPreset('iso')" class="btn">Isometrik 3D</button>
+        <button onclick="setCamPreset('front')" class="btn">Depan</button>
+        <button onclick="setCamPreset('uro')" class="btn">Fokus Urologi</button>
+        <button onclick="setCamPreset('top')" class="btn">Atas</button>
+        <button onclick="nudgeZoom(0.18)" title="Zoom In" class="btn">+</button>
+        <button onclick="nudgeZoom(-0.18)" title="Zoom Out" class="btn">-</button>
       </div>
     </div>
   </header>
 
-  <!-- KPI Row -->
-  <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5">
-      <div class="text-xs font-semibold text-[var(--muted-foreground)]">Waktu Simulasi</div>
-      <div id="kpiClock" class="text-lg font-extrabold tabular-nums mt-0.5">00:00:00</div>
-      <div id="kpiClockSub" class="text-xs text-[var(--muted-foreground)]">Target 88 pasien (Seed 2026)</div>
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-lbl">Waktu Simulasi</div>
+      <div id="kpiClock" class="kpi-val">00:00:00</div>
+      <div id="kpiClockSub" class="kpi-sub">Target 88 pasien (Seed 2026)</div>
     </div>
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5">
-      <div class="text-xs font-semibold text-[var(--muted-foreground)]">Pasien Selesai (Exit)</div>
-      <div id="kpiExited" class="text-lg font-extrabold tabular-nums mt-0.5">0 / 88</div>
-      <div id="kpiActive" class="text-xs text-[var(--muted-foreground)]">Di sistem: 0 Â· Antre: 0</div>
+    <div class="kpi">
+      <div class="kpi-lbl">Pasien Selesai (Exit)</div>
+      <div id="kpiExited" class="kpi-val">0 / 88</div>
+      <div id="kpiActive" class="kpi-sub">Di sistem: 0 | Antre: 0</div>
     </div>
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5">
-      <div class="text-xs font-semibold text-[var(--muted-foreground)]">Rata-rata Lama di Sistem</div>
-      <div id="kpiLOS" class="text-lg font-extrabold tabular-nums mt-0.5">0,0 mnt</div>
-      <div id="kpiLOSSub" class="text-xs text-[var(--muted-foreground)]">0 detik</div>
+    <div class="kpi">
+      <div class="kpi-lbl">Rata-rata Lama di Sistem</div>
+      <div id="kpiLOS" class="kpi-val">0,0 mnt</div>
+      <div id="kpiLOSSub" class="kpi-sub">0 detik</div>
     </div>
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5">
-      <div class="text-xs font-semibold text-[var(--muted-foreground)]">Status Sistem</div>
-      <div id="kpiServers" class="text-lg font-extrabold tabular-nums mt-0.5">12 Server</div>
-      <div id="kpiBottleneck" class="text-xs text-[var(--muted-foreground)] truncate">Titik tersibuk: â€”</div>
+    <div class="kpi">
+      <div class="kpi-lbl">Status Sistem</div>
+      <div id="kpiServers" class="kpi-val">12 Server</div>
+      <div id="kpiBottleneck" class="kpi-sub">Titik tersibuk: -</div>
     </div>
   </section>
 
-  <!-- 3D Viewport Card -->
-  <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
-    <div class="px-4 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex items-center gap-2 font-bold">
+  <section class="card">
+    <div class="viewport-head">
+      <div class="row-tight" style="font-weight:700;">
         <span>Viewport Diorama 3D RS UNAIR</span>
-        <span id="badgeScenario" class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] font-semibold">Sistem Awal â€” 12 Server</span>
+        <span id="badgeScenario" class="pill">Sistem Awal - 12 Server</span>
       </div>
-      <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>Pasien THT-KL</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span>Pasien Urologi</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#22C55E]"></span>Server Kosong</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span>Server Sibuk</span>
-        <span class="font-semibold">Drag = Putar 360Â° Â· Scroll = Zoom</span>
+      <div class="legend">
+        <span class="leg"><span class="dot" style="background:#0284C7"></span>Pasien THT-KL</span>
+        <span class="leg"><span class="dot" style="background:#D97706"></span>Pasien Urologi</span>
+        <span class="leg"><span class="dot" style="background:#22C55E"></span>Server Kosong</span>
+        <span class="leg"><span class="dot" style="background:#EF4444"></span>Server Sibuk</span>
+        <span style="font-weight:600;">Drag = Putar 360 deg | Scroll = Zoom</span>
       </div>
     </div>
-    <div class="w-full relative">
-      <canvas id="canvas3d" width="1400" height="640" class="w-full h-auto"></canvas>
-    </div>
+    <canvas id="canvas3d" width="1400" height="640"></canvas>
   </section>
 
-  <!-- Live Utilization Strip -->
-  <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5">
-    <div class="flex items-center justify-between mb-2.5">
-      <span class="text-xs font-bold">Utilitas Rata-Rata Tiap Tahapan (Real-Time)</span>
-      <span class="text-xs text-[var(--muted-foreground)]">Batas kategori sibuk = 50%</span>
+  <section class="card util-card">
+    <div class="row">
+      <span style="font-size:12.5px;font-weight:700;">Utilitas Rata-Rata Tiap Tahapan (Real-Time)</span>
+      <span style="font-size:12px;color:var(--muted);">Batas kategori sibuk = 50%</span>
     </div>
-    <div id="utilGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-2.5"></div>
+    <div id="utilGrid" class="util-grid"></div>
   </section>
 </div>
 
-<!-- Settings Modal -->
-<div id="settingsModal" onclick="if(event.target===this) closeSettings()" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
-  <div class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
-    <div class="px-5 py-3 border-b border-[var(--border)] flex items-center justify-between">
-      <h2 class="text-sm font-bold">Pengaturan Server &amp; Parameter Simulasi 3D</h2>
-      <button onclick="closeSettings()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">âœ•</button>
+<div id="settingsModal" onclick="if(event.target===this) closeSettings()" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Pengaturan Server &amp; Parameter Simulasi 3D</h2>
+      <button onclick="closeSettings()" class="btn">Tutup</button>
     </div>
-    <div class="p-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-      <label class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-1">
-        <span class="font-bold">Registrasi</span>
-        <input type="number" id="inReg" min="1" max="3" value="3" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-bold">
-        <span class="text-[var(--muted-foreground)]">Awal: 3 Â· Opt: 1</span>
+    <div class="modal-grid">
+      <label class="field">
+        <span class="lbl">Registrasi</span>
+        <input type="number" id="inReg" min="1" max="3" value="3">
+        <span class="hint">Awal: 3 | Opt: 1</span>
       </label>
-      <label class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-1">
-        <span class="font-bold">Pem. Umum THT-KL</span>
-        <input type="number" id="inPemTht" min="1" max="2" value="1" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-bold">
-        <span class="text-[var(--muted-foreground)]">Default: 1</span>
+      <label class="field">
+        <span class="lbl">Pem. Umum THT-KL</span>
+        <input type="number" id="inPemTht" min="1" max="2" value="1">
+        <span class="hint">Default: 1</span>
       </label>
-      <label class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-1">
-        <span class="font-bold">Pem. Umum Urologi</span>
-        <input type="number" id="inPemUro" min="1" max="2" value="1" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-bold">
-        <span class="text-[var(--muted-foreground)]">Default: 1</span>
+      <label class="field">
+        <span class="lbl">Pem. Umum Urologi</span>
+        <input type="number" id="inPemUro" min="1" max="2" value="1">
+        <span class="hint">Default: 1</span>
       </label>
-      <label class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-1">
-        <span class="font-bold">Tindakan THT-KL</span>
-        <input type="number" id="inTindTht" min="1" max="3" value="2" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-bold">
-        <span class="text-[var(--muted-foreground)]">Default: 2</span>
+      <label class="field">
+        <span class="lbl">Tindakan THT-KL</span>
+        <input type="number" id="inTindTht" min="1" max="3" value="2">
+        <span class="hint">Default: 2</span>
       </label>
-      <label class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-1">
-        <span class="font-bold">Tindakan Urologi</span>
-        <input type="number" id="inTindUro" min="1" max="3" value="2" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-bold">
-        <span class="text-[var(--muted-foreground)]">Awal: 2 Â· Coba 3</span>
+      <label class="field">
+        <span class="lbl">Tindakan Urologi</span>
+        <input type="number" id="inTindUro" min="1" max="3" value="2">
+        <span class="hint">Awal: 2 | Coba 3</span>
       </label>
-      <label class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-1">
-        <span class="font-bold">Farmasi</span>
-        <input type="number" id="inFarm" min="1" max="3" value="3" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-bold">
-        <span class="text-[var(--muted-foreground)]">Awal: 3 Â· Opt: 1</span>
+      <label class="field">
+        <span class="lbl">Farmasi</span>
+        <input type="number" id="inFarm" min="1" max="3" value="3">
+        <span class="hint">Awal: 3 | Opt: 1</span>
       </label>
-      <label class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-1">
-        <span class="font-bold">Target Pasien</span>
-        <input type="number" id="inTargetN" min="20" max="150" value="88" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-bold">
+      <label class="field">
+        <span class="lbl">Target Pasien</span>
+        <input type="number" id="inTargetN" min="20" max="150" value="88">
       </label>
-      <label class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-1">
-        <span class="font-bold">Random Seed</span>
-        <input type="number" id="inSeed" min="1" max="999999" value="2026" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-bold">
+      <label class="field">
+        <span class="lbl">Random Seed</span>
+        <input type="number" id="inSeed" min="1" max="999999" value="2026">
       </label>
-      <label class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-1">
-        <span class="font-bold">Mode Kedatangan</span>
-        <select id="inArrMode" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-bold text-xs">
+      <label class="field">
+        <span class="lbl">Mode Kedatangan</span>
+        <select id="inArrMode">
           <option value="demo" selected>Demo Presentasi</option>
           <option value="exact">EasyFit Eksak (Pearson V)</option>
         </select>
       </label>
     </div>
-    <div class="px-5 py-3 border-t border-[var(--border)] flex justify-end gap-2">
-      <button onclick="closeSettings()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">Batal</button>
-      <button onclick="saveSettings()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-[#0F2D69] text-white cursor-pointer">Terapkan &amp; Reset</button>
+    <div class="modal-foot">
+      <button onclick="closeSettings()" class="btn">Batal</button>
+      <button onclick="saveSettings()" class="btn btn-navy">Terapkan &amp; Reset</button>
     </div>
   </div>
 </div>
@@ -256,7 +400,7 @@ class DistSampler {
 }
 
 const CONFIG = {
-  scenarioName: 'Sistem Awal â€” 12 Server',
+  scenarioName: 'Sistem Awal - 12 Server',
   presetKey: 'awal',
   counts: { reg: 3, pemTht: 1, pemUro: 1, tindTht: 2, tindUro: 2, farm: 3 },
   targetN: 88,
@@ -299,7 +443,7 @@ function sampleInterArrival(rng) {
 }
 
 // =========================================================================
-// 2. 3D HOSPITAL WORLD COORDINATES (X: -300..+300, Z: -165..+165, Y: UP)
+// 2. 3D HOSPITAL WORLD COORDINATES
 // =========================================================================
 const WORLD = {
   entrance: { x: -278, z: 0 },
@@ -324,13 +468,9 @@ function getServer3DCoords(stageKey, activeCount) {
     const step = usableD / slots;
     const zDesk = (z.cz - usableD / 2) + step * (i + 0.5);
     res.push({
-      x: xDesk,
-      z: zDesk,
-      step,
-      patientX: xDesk - 21,
-      patientZ: zDesk,
-      staffX: xDesk + 13,
-      staffZ: zDesk,
+      x: xDesk, z: zDesk, step,
+      patientX: xDesk - 21, patientZ: zDesk,
+      staffX: xDesk + 13, staffZ: zDesk,
       active: i < activeCount
     });
   }
@@ -344,11 +484,9 @@ function getQueue3DSpot(stageKey, idx) {
   const col = idx % cols;
   const row = Math.floor(idx / cols) % rows;
   const layer = Math.floor(idx / (cols * rows));
-  const startX = z.cx - z.w * 0.36;
-  const startZ = z.cz - z.d * 0.36;
   return {
-    x: startX + col * 14 + layer * 4,
-    z: startZ + row * 18
+    x: z.cx - z.w * 0.36 + col * 14 + layer * 4,
+    z: z.cz - z.d * 0.36 + row * 18
   };
 }
 
@@ -474,14 +612,12 @@ function updateVisuals(dtReal) {
     if (p.moving) p.walkPhase += dtReal * 13;
     p.x += dx * lerp;
     p.z += dz * lerp;
-    if (p.state === 'exiting' && dist < 8) {
-      p.alpha = Math.max(0, p.alpha - dtReal * 3.2);
-    }
+    if (p.state === 'exiting' && dist < 8) p.alpha = Math.max(0, p.alpha - dtReal * 3.2);
   }
 }
 
 // =========================================================================
-// 4. CUSTOM PURE-JS 3D PERSPECTIVE ENGINE (ORBIT CAMERA + PAINTER'S SORT)
+// 4. PURE-JS 3D PERSPECTIVE ENGINE (ORBIT CAMERA + PAINTER'S SORT)
 // =========================================================================
 const canvas = document.getElementById('canvas3d');
 const ctx = canvas.getContext('2d');
@@ -499,27 +635,15 @@ function setCamPreset(mode) {
   if (mode === 'top')   { cam.tYaw = 0.0;   cam.tPitch = 1.44; cam.tZoom = 1.10; cam.tPanX = 0;  cam.tPanZ = 0; }
 }
 
-function nudgeZoom(delta) {
-  cam.tZoom = Math.max(0.7, Math.min(2.3, cam.tZoom + delta));
-}
-
-function toggleAutoOrbit() {
-  autoOrbit = !autoOrbit;
-  updateOrbitBtn();
-}
+function nudgeZoom(delta) { cam.tZoom = Math.max(0.7, Math.min(2.3, cam.tZoom + delta)); }
+function toggleAutoOrbit() { autoOrbit = !autoOrbit; updateOrbitBtn(); }
 
 function updateOrbitBtn() {
   const b = document.getElementById('btnAutoOrbit');
-  if (autoOrbit) {
-    b.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#0F2D69] text-white cursor-pointer';
-    b.textContent = 'âŸ³ Berputar...';
-  } else {
-    b.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer';
-    b.textContent = 'âŸ³ Putar Otomatis';
-  }
+  b.className = autoOrbit ? 'btn btn-navy' : 'btn';
+  b.textContent = autoOrbit ? 'Sedang Berputar' : 'Putar Otomatis';
 }
 
-// Mouse / Touch Orbit + Wheel Zoom
 let dragging = false, lastMX = 0, lastMY = 0;
 canvas.addEventListener('pointerdown', e => {
   dragging = true; lastMX = e.clientX; lastMY = e.clientY;
@@ -535,35 +659,17 @@ canvas.addEventListener('pointermove', e => {
 });
 canvas.addEventListener('pointerup', () => { dragging = false; });
 canvas.addEventListener('pointercancel', () => { dragging = false; });
-canvas.addEventListener('wheel', e => {
-  e.preventDefault();
-  nudgeZoom(e.deltaY > 0 ? -0.10 : 0.10);
-}, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); nudgeZoom(e.deltaY > 0 ? -0.10 : 0.10); }, { passive: false });
 
-// 3D Camera Transform & Perspective Projection
 function project(wx, wy, wz) {
-  const x0 = wx - cam.panX;
-  const y0 = wy;
-  const z0 = wz - cam.panZ;
-
+  const x0 = wx - cam.panX, y0 = wy, z0 = wz - cam.panZ;
   const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-  const rx = x0 * cy - z0 * sy;
-  const rz1 = x0 * sy + z0 * cy;
-
+  const rx = x0 * cy - z0 * sy, rz1 = x0 * sy + z0 * cy;
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-  const ry = y0 * cp - rz1 * sp;
-  const rz = y0 * sp + rz1 * cp;
-
-  const camDist = 980;
-  const fov = 1480 * cam.zoom;
-  const depth = camDist - rz;
-  const scale = fov / Math.max(120, depth);
-  return {
-    sx: canvas.width * 0.5 + rx * scale,
-    sy: canvas.height * 0.53 - ry * scale,
-    depth,
-    scale
-  };
+  const ry = y0 * cp - rz1 * sp, rz = y0 * sp + rz1 * cp;
+  const depth = 980 - rz;
+  const scale = (1480 * cam.zoom) / Math.max(120, depth);
+  return { sx: canvas.width * 0.5 + rx * scale, sy: canvas.height * 0.53 - ry * scale, depth, scale };
 }
 
 function shadeHex(hex, factor) {
@@ -575,54 +681,35 @@ function shadeHex(hex, factor) {
 }
 
 function drawQuad(pts, fillStyle, strokeStyle = null, alpha = 1) {
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.beginPath();
-  ctx.moveTo(pts[0].sx, pts[0].sy);
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.beginPath(); ctx.moveTo(pts[0].sx, pts[0].sy);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
-  ctx.closePath();
-  ctx.fillStyle = fillStyle;
-  ctx.fill();
-  if (strokeStyle) {
-    ctx.strokeStyle = strokeStyle;
-    ctx.lineWidth = 0.85;
-    ctx.stroke();
-  }
+  ctx.closePath(); ctx.fillStyle = fillStyle; ctx.fill();
+  if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = 0.85; ctx.stroke(); }
   ctx.restore();
 }
 
 function draw3DBox(cx, yBot, cz, w, h, d, hexColor, alpha = 1, strokeColor = null) {
   const hw = w / 2, hd = d / 2, yTop = yBot + h;
   const v = [
-    project(cx - hw, yBot, cz - hd), // 0: b L B
-    project(cx + hw, yBot, cz - hd), // 1: b R B
-    project(cx + hw, yBot, cz + hd), // 2: b R F
-    project(cx - hw, yBot, cz + hd), // 3: b L F
-    project(cx - hw, yTop, cz - hd), // 4: t L B
-    project(cx + hw, yTop, cz - hd), // 5: t R B
-    project(cx + hw, yTop, cz + hd), // 6: t R F
-    project(cx - hw, yTop, cz + hd)  // 7: t L F
+    project(cx - hw, yBot, cz - hd), project(cx + hw, yBot, cz - hd),
+    project(cx + hw, yBot, cz + hd), project(cx - hw, yBot, cz + hd),
+    project(cx - hw, yTop, cz - hd), project(cx + hw, yTop, cz - hd),
+    project(cx + hw, yTop, cz + hd), project(cx - hw, yTop, cz + hd)
   ];
   const faces = [
-    { idx: [4, 5, 6, 7], shade: 1.00 }, // Top
-    { idx: [3, 2, 6, 7], shade: 0.86 }, // +Z Front
-    { idx: [0, 1, 5, 4], shade: 0.72 }, // -Z Back
-    { idx: [1, 2, 6, 5], shade: 0.78 }, // +X Right
-    { idx: [0, 3, 7, 4], shade: 0.92 }  // -X Left
+    { idx: [4, 5, 6, 7], shade: 1.00 }, { idx: [3, 2, 6, 7], shade: 0.86 },
+    { idx: [0, 1, 5, 4], shade: 0.72 }, { idx: [1, 2, 6, 5], shade: 0.78 },
+    { idx: [0, 3, 7, 4], shade: 0.92 }
   ];
-
-  // Cull back-facing side quads using 2D screen cross-product OR draw sorted back-to-front
   const sorted = faces.map(f => {
     const pts = f.idx.map(i => v[i]);
-    const avgD = (pts[0].depth + pts[1].depth + pts[2].depth + pts[3].depth) * 0.25;
-    return { pts, avgD, shade: f.shade };
+    return { pts, avgD: (pts[0].depth + pts[1].depth + pts[2].depth + pts[3].depth) * 0.25, shade: f.shade };
   }).sort((a, b) => b.avgD - a.avgD);
 
-  // Draw the 3 nearest faces (or all 5 when translucent glass)
   const startIdx = alpha < 0.98 ? 0 : 2;
   for (let i = startIdx; i < sorted.length; i++) {
-    const f = sorted[i];
-    drawQuad(f.pts, shadeHex(hexColor, f.shade), strokeColor || shadeHex(hexColor, 0.58), alpha);
+    drawQuad(sorted[i].pts, shadeHex(hexColor, sorted[i].shade), strokeColor || shadeHex(hexColor, 0.58), alpha);
   }
 }
 
@@ -630,80 +717,40 @@ function draw3DHuman(wx, wz, shirtHex, pantsHex, walkPhase, moving, isStaff = fa
   if (alpha <= 0.03) return;
   const bob = moving ? Math.abs(Math.sin(walkPhase)) * 2.2 : 0;
   const legSwing = moving ? Math.sin(walkPhase) * 3.0 : 0;
-
-  // Floor shadow
   const sh = project(wx, 0.4, wz);
-  ctx.save();
-  ctx.globalAlpha = 0.24 * alpha;
-  ctx.fillStyle = '#0F172A';
-  ctx.beginPath();
-  ctx.ellipse(sh.sx, sh.sy, 6.2 * sh.scale, 3.3 * sh.scale, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.24 * alpha; ctx.fillStyle = '#0F172A';
+  ctx.beginPath(); ctx.ellipse(sh.sx, sh.sy, 6.2 * sh.scale, 3.3 * sh.scale, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 
-  // Legs (two tiny 3D columns with animated stride)
-  const pL1 = project(wx - 2.2, 0, wz + legSwing);
-  const pL2 = project(wx - 2.2, 8.5 + bob, wz);
-  const pR1 = project(wx + 2.2, 0, wz - legSwing);
-  const pR2 = project(wx + 2.2, 8.5 + bob, wz);
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = pantsHex;
-  ctx.lineCap = 'round';
+  const pL1 = project(wx - 2.2, 0, wz + legSwing), pL2 = project(wx - 2.2, 8.5 + bob, wz);
+  const pR1 = project(wx + 2.2, 0, wz - legSwing), pR2 = project(wx + 2.2, 8.5 + bob, wz);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = pantsHex; ctx.lineCap = 'round';
   ctx.lineWidth = Math.max(1.8, 3.2 * pL1.scale);
   ctx.beginPath(); ctx.moveTo(pL1.sx, pL1.sy); ctx.lineTo(pL2.sx, pL2.sy); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(pR1.sx, pR1.sy); ctx.lineTo(pR2.sx, pR2.sy); ctx.stroke();
-  ctx.restore();
+  ctx.beginPath(); ctx.moveTo(pR1.sx, pR1.sy); ctx.lineTo(pR2.sx, pR2.sy); ctx.stroke(); ctx.restore();
 
-  // 3D Torso prism
   draw3DBox(wx, 8 + bob, wz, 8.5, 10.5, 5.5, shirtHex, alpha, shadeHex(shirtHex, 0.65));
 
-  // Head sphere
   const hd = project(wx, 22 + bob, wz);
   const r = Math.max(2.6, 4.3 * hd.scale);
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = '#F5CFB3';
-  ctx.beginPath(); ctx.arc(hd.sx, hd.sy, r, 0, Math.PI * 2); ctx.fill();
-  // Hair cap
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#F5CFB3'; ctx.beginPath(); ctx.arc(hd.sx, hd.sy, r, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = isStaff ? '#0F2D69' : '#1E293B';
   ctx.beginPath(); ctx.arc(hd.sx, hd.sy - r * 0.22, r * 0.92, Math.PI * 1.05, Math.PI * -0.05); ctx.fill();
-  // Crisp highlight dot
   ctx.fillStyle = 'rgba(255,255,255,0.45)';
   ctx.beginPath(); ctx.arc(hd.sx - r * 0.28, hd.sy - r * 0.28, r * 0.22, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
-function getThemeBg() {
-  const isLight = document.documentElement.classList.contains('light') ||
-    (!document.documentElement.classList.contains('dark') &&
-     window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
-  const bgVar = getComputedStyle(document.documentElement).getPropertyValue('--card').trim();
-  const isDark = !isLight && bgVar && (bgVar.startsWith('#1') || bgVar.startsWith('#2') || bgVar.startsWith('#0') || bgVar.includes('rgb(2') || bgVar.includes('rgb(3') || bgVar.includes('rgb(1'));
-  return isDark
-    ? { top: '#0B1220', bot: '#16233B', floor: '#E2EAF4', tile: 'rgba(148,163,184,0.22)', labelBg: 'rgba(15,23,42,0.88)', labelTxt: '#F8FAFC' }
-    : { top: '#EBF3FC', bot: '#F8FBFF', floor: '#F8FAFD', tile: 'rgba(148,163,184,0.22)', labelBg: 'rgba(15,45,105,0.90)', labelTxt: '#FFFFFF' };
-}
-
 function render3DScene() {
   const W = canvas.width, H = canvas.height;
-  const th = getThemeBg();
-
-  // Studio architectural sky gradient background
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, th.top);
-  grad.addColorStop(1, th.bot);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
+  grad.addColorStop(0, '#EBF3FC'); grad.addColorStop(1, '#F8FBFF');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
 
-  // 1. Thick 3D Hospital Diorama Base Slab
   draw3DBox(0, -14, 0, 620, 14, 344, '#CBD5E1', 1, '#94A3B8');
-  draw3DBox(0, -2, 0, 616, 2, 340, th.floor, 1, '#CBD5E1');
+  draw3DBox(0, -2, 0, 616, 2, 340, '#F8FAFD', 1, '#CBD5E1');
 
-  // Subtle 3D floor grid tiles
-  ctx.save();
-  ctx.strokeStyle = th.tile;
-  ctx.lineWidth = 1;
+  ctx.save(); ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1;
   for (let gx = -280; gx <= 280; gx += 40) {
     const a = project(gx, 0.2, -160), b = project(gx, 0.2, 160);
     ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
@@ -714,42 +761,28 @@ function render3DScene() {
   }
   ctx.restore();
 
-  // 2. Floor Colored Zone Carpets & Corridor Pathways
   const drawFloorRect = (cx, cz, w, d, fill, stroke) => {
     const hw = w / 2, hd = d / 2;
-    const pts = [
-      project(cx - hw, 0.5, cz - hd),
-      project(cx + hw, 0.5, cz - hd),
-      project(cx + hw, 0.5, cz + hd),
-      project(cx - hw, 0.5, cz + hd)
-    ];
-    drawQuad(pts, fill, stroke, 0.92);
+    drawQuad([
+      project(cx - hw, 0.5, cz - hd), project(cx + hw, 0.5, cz - hd),
+      project(cx + hw, 0.5, cz + hd), project(cx - hw, 0.5, cz + hd)
+    ], fill, stroke, 0.92);
+  };
+  const drawFloorLine = (pts3d, color, width = 3.5) => {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.setLineDash([8, 6]); ctx.beginPath();
+    pts3d.forEach((pt, idx) => { const p = project(pt[0], 0.8, pt[1]); if (idx === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); });
+    ctx.stroke(); ctx.restore();
   };
 
-  // Corridor guide lines on floor
-  const drawFloorLine = (pts3d, color, width = 4) => {
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.setLineDash([8, 6]);
-    ctx.beginPath();
-    pts3d.forEach((pt, idx) => {
-      const p = project(pt[0], 0.8, pt[1]);
-      if (idx === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
-    });
-    ctx.stroke();
-    ctx.restore();
-  };
-  drawFloorLine([[-275, 0], [-230, 0]], '#1E64B4', 3.5);
-  drawFloorLine([[-134, 0], [-120, 0], [-120, -82], [-107, -82]], '#0284C7', 3.5);
-  drawFloorLine([[-134, 0], [-120, 0], [-120, 82], [-107, 82]], '#D97706', 3.5);
-  drawFloorLine([[-9, -82], [7, -82]], '#0284C7', 3.5);
-  drawFloorLine([[-9, 82], [7, 82]], '#D97706', 3.5);
-  drawFloorLine([[129, -82], [136, -82], [136, 0], [144, 0]], '#1E64B4', 3.5);
-  drawFloorLine([[129, 82], [136, 82], [136, 0], [144, 0]], '#1E64B4', 3.5);
-  drawFloorLine([[240, 0], [278, 0]], '#16A34A', 3.5);
+  drawFloorLine([[-275, 0], [-230, 0]], '#1E64B4');
+  drawFloorLine([[-134, 0], [-120, 0], [-120, -82], [-107, -82]], '#0284C7');
+  drawFloorLine([[-134, 0], [-120, 0], [-120, 82], [-107, 82]], '#D97706');
+  drawFloorLine([[-9, -82], [7, -82]], '#0284C7');
+  drawFloorLine([[-9, 82], [7, 82]], '#D97706');
+  drawFloorLine([[129, -82], [136, -82], [136, 0], [144, 0]], '#1E64B4');
+  drawFloorLine([[129, 82], [136, 82], [136, 0], [144, 0]], '#1E64B4');
+  drawFloorLine([[240, 0], [278, 0]], '#16A34A');
 
   for (const m of STAGE_META) {
     const z = WORLD.zones[m.key];
@@ -757,60 +790,42 @@ function render3DScene() {
     drawFloorRect(z.cx, z.cz, z.w, z.d, qLen >= 6 ? '#FEE2E2' : z.color, qLen >= 6 ? '#EF4444' : z.border);
   }
 
-  // 3. Collect ALL 3D Renderables (Walls, Counters, Beds, Portals, Staff, Patients) for exact Painter's Depth Sort
   const items = [];
-  const pushItem = (wx, wy, wz, drawFn) => {
-    items.push({ depth: project(wx, wy, wz).depth, draw: drawFn });
-  };
+  const pushItem = (wx, wy, wz, drawFn) => items.push({ depth: project(wx, wy, wz).depth, draw: drawFn });
 
-  // Entrance Archway 3D (ITS Navy + Gold)
   pushItem(-278, 18, -22, () => draw3DBox(-278, 0, -22, 8, 38, 8, '#0F2D69'));
   pushItem(-278, 18, 22,  () => draw3DBox(-278, 0, 22,  8, 38, 8, '#0F2D69'));
   pushItem(-278, 40, 0,   () => draw3DBox(-278, 36, 0,  10, 8, 54, '#F2B705'));
 
-  // Exit Archway 3D (Emerald Green)
   pushItem(278, 18, -22, () => draw3DBox(278, 0, -22, 8, 38, 8, '#15803D'));
   pushItem(278, 18, 22,  () => draw3DBox(278, 0, 22,  8, 38, 8, '#15803D'));
   pushItem(278, 40, 0,   () => draw3DBox(278, 36, 0,  10, 8, 54, '#22C55E'));
 
-  // Translucent 3D Architectural Glass Partitions behind each Poli Wing
   pushItem(-58, 16, -141, () => draw3DBox(-58, 0, -141, 98, 32, 3, '#7DD3FC', 0.38, '#0284C7'));
   pushItem(68,  16, -145, () => draw3DBox(68,  0, -145, 122, 32, 3, '#7DD3FC', 0.38, '#0284C7'));
   pushItem(-58, 16, 141,  () => draw3DBox(-58, 0, 141,  98, 22, 3, '#FDE68A', 0.34, '#D97706'));
   pushItem(68,  16, 145,  () => draw3DBox(68,  0, 145,  122, 22, 3, '#FDE68A', 0.34, '#D97706'));
 
-  // Stage Servers (3D Desks, Medical Counters, Status Beacons, Staff)
   for (const m of STAGE_META) {
     const st = sim.stages[m.key];
     const isPoli = m.key.startsWith('pem') || m.key.startsWith('tind');
     for (const srv of st.servers) {
-      const sp = srv.pos;
-      const busy = srv.patient !== null;
+      const sp = srv.pos, busy = srv.patient !== null;
       const deskCol = !srv.active ? '#94A3B8' : (m.key === 'farm' ? '#163876' : (m.key === 'reg' ? '#1E64B4' : (m.key.includes('Uro') ? '#D97706' : '#0284C7')));
       const beaconCol = !srv.active ? '#64748B' : (busy ? '#EF4444' : '#22C55E');
 
-      // 3D Desk / Medical Station
       pushItem(sp.x, 8, sp.z, () => {
         draw3DBox(sp.x, 0, sp.z, 18, 13, 30, srv.active ? '#FFFFFF' : '#CBD5E1', srv.active ? 1 : 0.65, '#94A3B8');
         draw3DBox(sp.x, 13, sp.z, 20, 2.5, 32, deskCol, srv.active ? 1 : 0.55);
-        // Tiny 3D monitor or medical tray on desk
-        if (srv.active) {
-          draw3DBox(sp.x - 1, 15.5, sp.z - 6, 4, 7, 9, '#1E293B');
-        }
-        // Glowing 3D Status Beacon Pillar on corner of counter
+        if (srv.active) draw3DBox(sp.x - 1, 15.5, sp.z - 6, 4, 7, 9, '#1E293B');
         draw3DBox(sp.x - 7, 15.5, sp.z + 12, 4, 9, 4, beaconCol);
       });
 
-      // Staff figure behind active server (white medical coat for Poli/Farmasi, navy uniform for Registrasi)
       if (srv.active) {
         const coat = m.key === 'reg' ? '#1E40AF' : '#F8FAFC';
-        const pants = '#1E293B';
-        pushItem(sp.staffX, 10, sp.staffZ, () => {
-          draw3DHuman(sp.staffX, sp.staffZ, coat, pants, 0, false, true, 1);
-        });
+        pushItem(sp.staffX, 10, sp.staffZ, () => draw3DHuman(sp.staffX, sp.staffZ, coat, '#1E293B', 0, false, true, 1));
       }
 
-      // Subtle glass divider between Tindakan suites
       if (isPoli && srv.idx > 0) {
         const divZ = sp.z - sp.step * 0.5;
         pushItem(sp.x - 6, 12, divZ, () => draw3DBox(sp.x - 6, 0, divZ, 44, 24, 2, '#93C5FD', 0.30, '#60A5FA'));
@@ -818,78 +833,52 @@ function render3DScene() {
     }
   }
 
-  // Animated 3D Patients
   for (const p of sim.patients) {
     if (p.alpha <= 0.03) continue;
     const shirt = p.poli === 'tht' ? '#0284C7' : '#D97706';
     const pants = p.poli === 'tht' ? '#0F2D69' : '#78350F';
-    pushItem(p.x, 10, p.z, () => {
-      draw3DHuman(p.x, p.z, shirt, pants, p.walkPhase, p.moving, false, p.alpha);
-    });
+    pushItem(p.x, 10, p.z, () => draw3DHuman(p.x, p.z, shirt, pants, p.walkPhase, p.moving, false, p.alpha));
   }
 
-  // Sort strictly back-to-front by camera depth
   items.sort((a, b) => b.depth - a.depth);
   for (const it of items) it.draw();
 
-  // 4. Floating Crisp 3D Zone Labels & Live Progress Bars (Overlay Layer)
+  // Floating Labels & Server Progress Bars
   for (const m of STAGE_META) {
-    const z = WORLD.zones[m.key];
-    const st = sim.stages[m.key];
-    const qLen = st.queue.length;
+    const z = WORLD.zones[m.key], st = sim.stages[m.key], qLen = st.queue.length;
     const lp = project(z.cx, 44, z.cz);
-    const txt = `${z.label}  â€¢  Antre: ${qLen}`;
-
-    ctx.save();
-    ctx.font = '700 12px Segoe UI, sans-serif';
+    const txt = `${z.label} | Antre: ${qLen}`;
+    ctx.save(); ctx.font = '700 12px Segoe UI, sans-serif';
     const tw = ctx.measureText(txt).width + 18;
-    const bx = lp.sx - tw / 2, by = lp.sy - 12;
-    ctx.fillStyle = qLen >= 6 ? 'rgba(185,28,28,0.94)' : th.labelBg;
-    ctx.beginPath();
-    ctx.roundRect(bx, by, tw, 23, 11);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textAlign = 'center';
-    ctx.fillText(txt, lp.sx, lp.sy + 3.5);
-    ctx.restore();
+    ctx.fillStyle = qLen >= 6 ? 'rgba(185,28,28,0.94)' : 'rgba(15,45,105,0.90)';
+    ctx.beginPath(); ctx.roundRect(lp.sx - tw / 2, lp.sy - 12, tw, 23, 11); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.fillText(txt, lp.sx, lp.sy + 3.5); ctx.restore();
 
-    // Floating progress bar above each busy server
     for (const srv of st.servers) {
       if (!srv.active || !srv.patient) continue;
-      const dur = Math.max(1, srv.endTime - srv.startTime);
-      const prog = Math.min(1, Math.max(0, (sim.time - srv.startTime) / dur));
+      const prog = Math.min(1, Math.max(0, (sim.time - srv.startTime) / Math.max(1, srv.endTime - srv.startTime)));
       const bp = project(srv.pos.x, 29, srv.pos.z);
       ctx.save();
-      ctx.fillStyle = 'rgba(15,23,42,0.72)';
-      ctx.beginPath(); ctx.roundRect(bp.sx - 20, bp.sy - 4, 40, 7, 3.5); ctx.fill();
-      ctx.fillStyle = '#F2B705';
-      ctx.beginPath(); ctx.roundRect(bp.sx - 18.5, bp.sy - 2.5, 37 * prog, 4, 2); ctx.fill();
+      ctx.fillStyle = 'rgba(15,23,42,0.72)'; ctx.beginPath(); ctx.roundRect(bp.sx - 20, bp.sy - 4, 40, 7, 3.5); ctx.fill();
+      ctx.fillStyle = '#F2B705'; ctx.beginPath(); ctx.roundRect(bp.sx - 18.5, bp.sy - 2.5, 37 * prog, 4, 2); ctx.fill();
       ctx.restore();
     }
   }
 
-  // Entrance & Exit floating counters
   const drawPortalBadge = (wx, wz, label, bg) => {
     const p = project(wx, 54, wz);
-    ctx.save();
-    ctx.font = '800 12px Segoe UI, sans-serif';
+    ctx.save(); ctx.font = '800 12px Segoe UI, sans-serif';
     const tw = ctx.measureText(label).width + 16;
-    ctx.fillStyle = bg;
-    ctx.beginPath(); ctx.roundRect(p.sx - tw / 2, p.sy - 11, tw, 22, 10); ctx.fill();
-    ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center';
-    ctx.fillText(label, p.sx, p.sy + 4);
-    ctx.restore();
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(p.sx - tw / 2, p.sy - 11, tw, 22, 10); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.fillText(label, p.sx, p.sy + 4); ctx.restore();
   };
   drawPortalBadge(-278, 0, `DATANG: ${sim.nextArrivalIdx}`, '#0F2D69');
   drawPortalBadge(278,  0, `KELUAR: ${sim.completed.length}`, '#15803D');
 
-  // Subtle corner overlay watermark (great for recorded PPT video)
   ctx.save();
-  ctx.fillStyle = 'rgba(15,45,105,0.82)';
-  ctx.beginPath(); ctx.roundRect(14, H - 36, 480, 24, 8); ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 12px Segoe UI, sans-serif';
-  ctx.fillText(`RS UNAIR 3D â€¢ ${CONFIG.scenarioName} â€¢ t = ${formatClock(sim.time)}`, 24, H - 20);
+  ctx.fillStyle = 'rgba(15,45,105,0.82)'; ctx.beginPath(); ctx.roundRect(14, H - 36, 480, 24, 8); ctx.fill();
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '700 12px Segoe UI, sans-serif';
+  ctx.fillText(`RS UNAIR 3D | ${CONFIG.scenarioName} | t = ${formatClock(sim.time)}`, 24, H - 20);
   ctx.restore();
 }
 
@@ -901,15 +890,15 @@ function buildUtilDom() {
   el.innerHTML = '';
   for (const m of STAGE_META) {
     const div = document.createElement('div');
-    div.className = 'space-y-1';
+    div.className = 'util-item';
     div.innerHTML = `
-      <div class="flex justify-between text-xs font-semibold">
-        <span>${m.label} <span id="uCnt_${m.key}" class="text-[var(--muted-foreground)] font-normal"></span></span>
-        <span id="uVal_${m.key}" class="tabular-nums text-[var(--muted-foreground)]">0,0%</span>
+      <div class="util-top">
+        <span>${m.label} <span id="uCnt_${m.key}" style="color:var(--muted);font-weight:400;"></span></span>
+        <span id="uVal_${m.key}" class="util-meta">0,0%</span>
       </div>
-      <div class="h-2.5 rounded-full bg-[var(--secondary)] relative overflow-hidden">
-        <div id="uBar_${m.key}" class="h-full rounded-full transition-all duration-150" style="width:0%;background:#1E64B4"></div>
-        <div class="absolute left-1/2 top-0 bottom-0 w-px bg-[var(--foreground)]/35"></div>
+      <div class="bar-track">
+        <div id="uBar_${m.key}" class="bar-fill"></div>
+        <div class="bar-thresh"></div>
       </div>
     `;
     el.appendChild(div);
@@ -920,7 +909,7 @@ function updateHUD() {
   document.getElementById('kpiClock').textContent = formatClock(sim.time);
   document.getElementById('kpiClockSub').textContent = `${Math.round(sim.time).toLocaleString('id-ID')} dtk (Seed ${CONFIG.seed})`;
   const active = sim.nextArrivalIdx - sim.completed.length;
-  let totalQ = 0, maxQ = -1, bn = 'â€”', maxU = -1, maxUName = 'â€”';
+  let totalQ = 0, maxQ = -1, bn = '-', maxU = -1, maxUName = '-';
 
   for (const m of STAGE_META) {
     const st = sim.stages[m.key];
@@ -937,8 +926,7 @@ function updateHUD() {
   }
 
   document.getElementById('kpiExited').textContent = `${sim.completed.length} / ${CONFIG.targetN}`;
-  document.getElementById('kpiActive').textContent = `Di sistem: ${active} Â· Antre: ${totalQ}`;
-
+  document.getElementById('kpiActive').textContent = `Di sistem: ${active} | Antre: ${totalQ}`;
   const avgLos = sim.completed.length > 0 ? sim.completed.reduce((a, p) => a + p.los, 0) / sim.completed.length : 0;
   document.getElementById('kpiLOS').textContent = `${(avgLos / 60).toFixed(1).replace('.', ',')} mnt`;
   document.getElementById('kpiLOSSub').textContent = `${Math.round(avgLos).toLocaleString('id-ID')} dtk`;
@@ -958,8 +946,6 @@ function tick(ts) {
   if (lastFrameTs === null) lastFrameTs = ts;
   const dtReal = Math.min(0.05, (ts - lastFrameTs) / 1000);
   lastFrameTs = ts;
-
-  // Smooth camera damping + optional auto-orbit
   if (autoOrbit) cam.tYaw += dtReal * 0.25;
   const damp = Math.min(1, dtReal * 9);
   cam.yaw += (cam.tYaw - cam.yaw) * damp;
@@ -967,7 +953,6 @@ function tick(ts) {
   cam.zoom += (cam.tZoom - cam.zoom) * damp;
   cam.panX += (cam.tPanX - cam.panX) * damp;
   cam.panZ += (cam.tPanZ - cam.panZ) * damp;
-
   if (running && !sim.finished) stepSim(dtReal * CONFIG.speed);
   updateVisuals(dtReal);
   render3DScene();
@@ -977,40 +962,21 @@ function tick(ts) {
 
 function updatePlayButton() {
   const btn = document.getElementById('btnPlayPause');
-  if (sim.finished) {
-    btn.textContent = 'â†» Ulangi';
-    btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#16A34A] text-white hover:opacity-90 transition cursor-pointer';
-  } else if (running) {
-    btn.textContent = 'âšâš Jeda';
-    btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#F2B705] text-[#091E48] hover:opacity-90 transition cursor-pointer';
-  } else {
-    btn.textContent = 'â–¶ Mulai';
-    btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#16A34A] text-white hover:opacity-90 transition cursor-pointer';
-  }
+  if (sim.finished) { btn.textContent = 'Ulangi'; btn.className = 'btn btn-play'; }
+  else if (running) { btn.textContent = 'Jeda'; btn.className = 'btn btn-pause'; }
+  else { btn.textContent = 'Mulai'; btn.className = 'btn btn-play'; }
 }
 
 function togglePlay() {
-  if (sim.finished) { resetSim(); running = true; }
-  else running = !running;
+  if (sim.finished) { resetSim(); running = true; } else running = !running;
   updatePlayButton();
 }
-
-function resetSim() {
-  running = false;
-  sim = createSimulation();
-  updatePlayButton();
-  render3DScene();
-  updateHUD();
-}
-
+function resetSim() { running = false; sim = createSimulation(); updatePlayButton(); render3DScene(); updateHUD(); }
 function setSpeed(v) { CONFIG.speed = Number(v) || 90; }
 
 function stylePresets(activeId) {
   ['btnPresetAwal', 'btnPresetOpt', 'btnPresetUro'].forEach(id => {
-    const el = document.getElementById(id);
-    el.className = (id === activeId)
-      ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F2D69] text-white cursor-pointer'
-      : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer';
+    document.getElementById(id).className = (id === activeId) ? 'btn btn-navy' : 'btn';
   });
 }
 
@@ -1018,16 +984,13 @@ function applyPreset(key) {
   CONFIG.presetKey = key;
   if (key === 'awal') {
     CONFIG.counts = { reg: 3, pemTht: 1, pemUro: 1, tindTht: 2, tindUro: 2, farm: 3 };
-    CONFIG.scenarioName = 'Sistem Awal â€” 12 Server';
-    stylePresets('btnPresetAwal');
+    CONFIG.scenarioName = 'Sistem Awal - 12 Server'; stylePresets('btnPresetAwal');
   } else if (key === 'optimum') {
     CONFIG.counts = { reg: 1, pemTht: 1, pemUro: 1, tindTht: 2, tindUro: 2, farm: 1 };
-    CONFIG.scenarioName = 'Sistem Optimum â€” 8 Server';
-    stylePresets('btnPresetOpt');
+    CONFIG.scenarioName = 'Sistem Optimum - 8 Server'; stylePresets('btnPresetOpt');
   } else if (key === 'uro3') {
     CONFIG.counts = { reg: 1, pemTht: 1, pemUro: 1, tindTht: 2, tindUro: 3, farm: 1 };
-    CONFIG.scenarioName = 'Eksperimen â€” 9 Server (+1 Urologi)';
-    stylePresets('btnPresetUro');
+    CONFIG.scenarioName = 'Eksperimen - 9 Server (+1 Urologi)'; stylePresets('btnPresetUro');
   }
   resetSim();
 }
@@ -1042,14 +1005,10 @@ function openSettings() {
   document.getElementById('inTargetN').value = CONFIG.targetN;
   document.getElementById('inSeed').value = CONFIG.seed;
   document.getElementById('inArrMode').value = CONFIG.arrivalMode;
-  const m = document.getElementById('settingsModal');
-  m.classList.remove('hidden'); m.classList.add('flex');
+  document.getElementById('settingsModal').classList.add('open');
 }
 
-function closeSettings() {
-  const m = document.getElementById('settingsModal');
-  m.classList.add('hidden'); m.classList.remove('flex');
-}
+function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
 
 function saveSettings() {
   CONFIG.counts.reg     = Math.max(1, Math.min(3, Number(document.getElementById('inReg').value) || 3));
@@ -1062,7 +1021,7 @@ function saveSettings() {
   CONFIG.seed           = Math.max(1, Number(document.getElementById('inSeed').value) || 2026);
   CONFIG.arrivalMode    = document.getElementById('inArrMode').value;
   const total = Object.values(CONFIG.counts).reduce((a, b) => a + b, 0);
-  CONFIG.scenarioName = `Kustom â€” ${total} Server`;
+  CONFIG.scenarioName = `Kustom - ${total} Server`;
   stylePresets('');
   closeSettings();
   resetSim();
@@ -1072,10 +1031,7 @@ let mediaRecorder = null, recChunks = [];
 function toggleRecord() {
   const btn = document.getElementById('btnRecord');
   if (mediaRecorder && mediaRecorder.state === 'recording') {
-    mediaRecorder.stop();
-    btn.classList.remove('rec-pulse');
-    btn.textContent = 'â— Rekam Video';
-    return;
+    mediaRecorder.stop(); btn.classList.remove('rec-pulse'); btn.textContent = 'Rekam Video'; return;
   }
   try {
     const stream = canvas.captureStream(30);
@@ -1092,14 +1048,11 @@ function toggleRecord() {
     };
     mediaRecorder.start();
     if (!running) togglePlay();
-    btn.classList.add('rec-pulse');
-    btn.textContent = 'â–  Stop & Unduh';
+    btn.classList.add('rec-pulse'); btn.textContent = 'Stop & Unduh';
   } catch (err) {
-    alert('Perekaman langsung tidak didukung di tampilan ini. Buka versi offline di Chrome/Edge untuk merekam video (.webm).');
+    alert('Perekaman langsung tidak didukung di browser ini: ' + err.message);
   }
 }
-
-window.addEventListener('themechange', () => render3DScene());
 
 buildUtilDom();
 sim = createSimulation();
@@ -1108,4 +1061,3 @@ requestAnimationFrame(tick);
 </script>
 </body>
 </html>
-
